@@ -19,9 +19,9 @@
   const voiceLabel = document.getElementById('vipSurpriseVoiceLabel');
   const voiceStatus = document.getElementById('vipSurpriseVoiceStatus');
   const voiceFiles = [
-    'assets/keren-surprise-01.mp3',
-    'assets/keren-surprise-02.mp3',
-    'assets/keren-surprise-03.mp3'
+    'assets/keren-surprise-01.mp3?v=2',
+    'assets/keren-surprise-02.mp3?v=2',
+    'assets/keren-surprise-03.mp3?v=2'
   ];
   const voiceKey = 'being-me-vip-next-voice';
   let nextVoice = 0;
