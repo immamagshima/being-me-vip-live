@@ -14,12 +14,39 @@
   const youtube = document.getElementById('vipSurpriseYoutube');
   const video = document.getElementById('vipSurpriseVideo');
   const status = document.getElementById('vipSurpriseStatus');
+  const voice = document.getElementById('vipSurpriseVoice');
+  const voiceButton = document.getElementById('vipSurpriseVoiceButton');
+  const voiceLabel = document.getElementById('vipSurpriseVoiceLabel');
+  const voiceStatus = document.getElementById('vipSurpriseVoiceStatus');
+  const voiceFiles = [
+    'assets/keren-surprise-01.mp3',
+    'assets/keren-surprise-02.mp3',
+    'assets/keren-surprise-03.mp3'
+  ];
+  const voiceKey = 'being-me-vip-next-voice';
+  let nextVoice = 0;
+  try {
+    const saved = Number(localStorage.getItem(voiceKey));
+    if (Number.isInteger(saved) && saved >= 0 && saved < voiceFiles.length) nextVoice = saved;
+  } catch {}
+  let voiceActive = false;
+  let voiceRequest = 0;
   const lastChoice = { songs: -1, mantras: -1 };
   let category;
   let track;
   let opener;
 
+  function stopVoice() {
+    voiceRequest++;
+    voiceActive = false;
+    voice.pause();
+    if (voice.currentTime > 0) voice.currentTime = 0;
+    voiceLabel.textContent = 'לשמוע את קרן';
+    voiceStatus.hidden = true;
+  }
+
   function stopMedia() {
+    stopVoice();
     audio.pause();
     video.replaceChildren();
     video.hidden = true;
@@ -27,6 +54,30 @@
     pause.hidden = true;
   }
   window.stopVipSurpriseMedia = stopMedia;
+
+  voiceButton.addEventListener('click', async () => {
+    if (voiceActive) {
+      stopVoice();
+      return;
+    }
+    stopMedia();
+    const request = ++voiceRequest;
+    voiceActive = true;
+    voiceLabel.textContent = 'לעצור את ההקלטה';
+    voice.src = voiceFiles[nextVoice];
+    try {
+      await voice.play();
+      if (request !== voiceRequest) return;
+      nextVoice = (nextVoice + 1) % voiceFiles.length;
+      try { localStorage.setItem(voiceKey, String(nextVoice)); } catch {}
+    } catch {
+      if (request !== voiceRequest) return;
+      stopVoice();
+      voiceStatus.textContent = 'ההקלטה לא נטענה. אפשר לנסות שוב.';
+      voiceStatus.hidden = false;
+    }
+  });
+  voice.addEventListener('ended', stopVoice);
 
   function choose(index) {
     stopMedia();
@@ -101,7 +152,7 @@
       opener = button;
       showCategory();
       dialog.showModal();
-      categories[0].focus();
+      voiceButton.focus();
     });
   }
   for (const button of categories) {
@@ -133,6 +184,8 @@
     });
   }
   audio.addEventListener('error', showAudioError);
+  dialog.querySelector('form[method="dialog"]').addEventListener('submit', stopMedia);
+  dialog.addEventListener('cancel', stopMedia);
   dialog.addEventListener('close', () => {
     stopMedia();
     opener?.focus({ preventScroll: true });

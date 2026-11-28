@@ -47,6 +47,15 @@ body { padding-bottom: max(68px, env(safe-area-inset-bottom)); }
 }
 
 .vip-surprise-head h2 { margin: 0; }
+#vipSurprise .vip-surprise-voice {
+  width: 100%;
+  margin-top: 14px;
+  background: #f4dcaa;
+  border-color: #f4dcaa;
+  color: #302039;
+  font-weight: 700;
+}
+#vipSurpriseVoiceStatus { margin: 8px 0 0; }
 .vip-surprise-choices {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
