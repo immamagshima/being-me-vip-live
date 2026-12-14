@@ -3,9 +3,9 @@ function newVoice(){return {name:'',says:'',wants:'',protects:''}}
 function blankVoiceMap(){return {scene:'',voices:[newVoice(),newVoice()],lead:'',quiet:'',wish:'',brake:'',first:0,second:1,dialogues:{},choice:''}}
 function voiceMap(st,space){
  const map=st.voiceMap||(st.voiceMap=blankVoiceMap());
- space.append(el('h3','הקולות שבתוכך'),el('p','נישאר ברגע אחד שהבאת. אפשר לתת לקולות שמות או דמויות משלך, להקשיב להם כמקהלה, או לפגוש שניים זה מול זה. את בוחרת מה מתאים לך ומה להשאיר פתוח.'));
+ space.append(el('h3','הקולות שבתוכך'),el('p','נישאר ברגע אחד שהבאת. מה את שומעת בתוכך עכשיו? תני לקול הזה להישמע כאן, במילים שלך. אני אכתוב כמה מהמילים שאמרת, ונבדוק יחד אם הן מדויקות לך. אפשר לעצור, לשתוק או לתקן אותי.'));
  space.append(field('באיזה רגע נפגוש את הקולות?',map.scene,v=>map.scene=v));
- const voices=el('details',undefined,'voice-section');voices.open=true;voices.append(el('summary','1 · מי מדברת בתוכי?'),el('p','אפשר להוסיף כמה קולות שעולים. אין צורך למלא הכול, ואין תשובה נכונה.'));
+ const voices=el('details',undefined,'voice-section');voices.open=true;voices.append(el('summary','1 · מי מדברת בתוכי?'),el('p','את מדברת, אני מסמנת מילים מרכזיות מתוך מה שאמרת. לא צריך לתעד הכול. נוכל לתת לקולות שם, צבע ומקום, ואת יכולה גם להזיז ולבחור בעצמך.'));
  let refreshLayout=()=>{};
  const grid=el('div',undefined,'voice-grid');
  function addCard(v,i){const card=el('section',undefined,'voice-card');card.append(el('h4','קול '+(i+1)),field('איך תרצי לקרוא לקול '+(i+1)+'?',v.name,t=>{v.name=t;refreshSelects();refreshLayout()}),field('קול '+(i+1)+' · מה הוא אומר, במילים שלו?',v.says,t=>{v.says=t;refreshLayout()}),field('קול '+(i+1)+' · מה הוא רוצה בשבילך?',v.wants,t=>v.wants=t),field('קול '+(i+1)+' · ממה הוא חושש, או על מה הוא מנסה לשמור?',v.protects,t=>v.protects=t));grid.append(card)}
@@ -13,7 +13,7 @@ function voiceMap(st,space){
  function refreshSelects(){selects.forEach(([select,key])=>{select.replaceChildren(...map.voices.map((v,i)=>new Option('קול '+(i+1)+(v.name?' · '+v.name:''),String(i))));select.value=String(map[key])})}
  map.voices.forEach(addCard);voices.append(grid,btn('לתת מקום לעוד קול',()=>{const i=map.voices.length;map.voices.push(newVoice());addCard(map.voices[i],i);refreshSelects();refreshLayout();grid.lastElementChild.querySelector('textarea').focus()}));
  const relations=el('details',undefined,'voice-section');relations.append(el('summary','3 · הרצון, המעצור ומי מובילה כרגע'),el('p','נסתכל על היחסים ביניהם ברגע הזה. קול חזק לא בהכרח יודע יותר, וקול שקט לא פחות חשוב. את יכולה לתאר גם כמה קולות יחד.'),field('איזה קול מוביל את הבחירות שלך כרגע? איך את מזהה את זה?',map.lead,v=>map.lead=v),field('איזה קול כמעט לא מקבל מקום? מה הוא מבקש?',map.quiet,v=>map.quiet=v),field('מה את רוצה שיקרה ברגע הזה?',map.wish,v=>map.wish=v),field('מה עוצר אותך, ובין אילו רצונות או חששות נוצר הקונפליקט?',map.brake,v=>map.brake=v));
- const dialogue=el('details',undefined,'voice-section');dialogue.append(el('summary','4 · קול מול קול, ואז הקול שלך'),el('p','בחרי שני קולות שנרצה להקשיב להם. אפשר לדבר מתוכם בתורות, או לכתוב. אחרי כל קול נשאיר רגע לשמוע מה קרה בך.'));
+ const dialogue=el('details',undefined,'voice-section');dialogue.append(el('summary','4 · קול מול קול, ואז הקול שלך'),el('p','בחרי שני קולות שנרצה להקשיב להם. מה אומר כל אחד מהם עכשיו? נשמיע אותם בתורות, ונשאיר רגע להקשיב למה שקורה בך. אני אסמן כמה מילים שלך על המפה.'));
  for(const [key,label] of [['first','הקול הראשון בשיחה'],['second','הקול השני בשיחה']]){const l=el('label',label),select=el('select');select.setAttribute('aria-label',label);select.onchange=()=>{map[key]=Number(select.value);checkPair();drawReplies()};l.append(select);dialogue.append(l);selects.push([select,key])}
  const hint=el('p');hint.setAttribute('role','status');function checkPair(){hint.textContent=map.first===map.second?'בחרת אותו קול בשני הצדדים. אפשר לבחור קול אחר כדי לשמוע את המפגש ביניהם.':''}
  const replies=el('div');
