@@ -1,6 +1,52 @@
 /* Participant words stay in this page until reset/refresh; included in local session export. */
 function newVoice(){return {name:'',says:'',wants:'',protects:''}}
 function blankVoiceMap(){return {scene:'',voices:[newVoice(),newVoice()],lead:'',quiet:'',wish:'',brake:'',first:0,second:1,dialogues:{},choice:''}}
+function spokenVoices(st,space){
+ const map=st.voiceMap||(st.voiceMap=blankVoiceMap());
+ while(map.voices.length<3)map.voices.push(newVoice());
+
+ const fields=el('div',undefined,'focus-inputs');
+ const comparison=el('p');
+ comparison.append(el('small','אם מתאים לכן, אפשר לשאול איזה קול נשמע חזק יותר כרגע.'));
+ function updateComparison(){
+  comparison.hidden=map.voices.filter(voice=>voice.says.trim()).length<2;
+ }
+ function addField(voice,index){
+  const row=field('קול '+(index+1),voice.says,value=>{
+   voice.says=value;
+   updateComparison();
+  });
+  fields.append(row);
+  return row;
+ }
+ map.voices.forEach(addField);
+ updateComparison();
+ const add=btn('עוד קול',()=>{
+  const voice=newVoice();
+  map.voices.push(voice);
+  addField(voice,map.voices.length-1).querySelector('textarea').focus();
+ });
+
+ const tryWords=el('details',undefined,'voice-section');
+ tryWords.open=Boolean(st.after);
+ const card=el('div');
+ tryWords.append(
+  el('summary','לנסות משפט אחר'),
+  field('יש משהו שתרצי לנסות לומר אחרת?',st.after,value=>{
+   st.after=value;
+   card.replaceChildren();
+   card.className='';
+  }),
+  btn('נותנת למשפט קול',()=>{
+   card.className='spoken-card';
+   card.replaceChildren(st.after.trim()?el('strong',st.after):el('p','אפשר לכתוב משפט או להגיד אותו בקול.'));
+   if(st.after.trim())card.append(el('p','אם מתאים, קראי את המשפט בקול. אני כאן להקשיב.'));
+  }),
+  card
+ );
+ space.append(el('p','אפשר לתת לכל קול שורה משלו, במילים שבהן הוא נשמע.'),fields,add,comparison,tryWords);
+}
+
 function voiceMap(st,space){
  const map=st.voiceMap||(st.voiceMap=blankVoiceMap());
  space.append(el('h3','הקולות שבתוכך'),el('p','נישאר ברגע אחד שהבאת. מה את שומעת בתוכך עכשיו? תני לקול הזה להישמע כאן, במילים שלך. אני אכתוב כמה מהמילים שאמרת, ונבדוק יחד אם הן מדויקות לך. אפשר לעצור, לשתוק או לתקן אותי.'));
@@ -22,5 +68,5 @@ function voiceMap(st,space){
 
  space.append(voices);refreshLayout=voiceLayout(map,space);space.append(relations,dialogue);voicePractice(map,space);
 }
-function voiceExportRows(map){if(!map)return [];const rows=[['הרגע שבו פגשנו את הקולות',map.scene]];map.voices.forEach((v,i)=>{const label='קול '+(i+1)+(v.name?' · '+v.name:'');rows.push([label,[['מה הוא אומר',v.says],['מה הוא רוצה',v.wants],['ממה הוא חושש או על מה הוא שומר',v.protects]].filter(x=>x[1]).map(x=>x.join(': ')).join('\n')||(v.name?'שם הקול: '+v.name:'')])});rows.push(['מי מוביל כרגע',map.lead],['מי מבקש יותר מקום',map.quiet],['הרצון שלי',map.wish],['המעצור והקונפליקט',map.brake] ,['הבחירה שלי אחרי ההקשבה',map.choice]);Object.values(map.dialogues).forEach(pair=>{const name=i=>'קול '+(i+1)+(map.voices[i]?.name?' · '+map.voices[i].name:'');rows.push([name(pair.first)+' אל '+name(pair.second),pair.a],[name(pair.second)+' אל '+name(pair.first),pair.b])});return [...rows,...layoutExportRows(map)]}
+function voiceExportRows(map){if(!map)return [];const rows=[['הרגע שבו פגשנו את הקולות',map.scene]];map.voices.forEach((v,i)=>{const label='קול '+(i+1)+(v.name?' · '+v.name:'');rows.push([label,[['מה הוא אומר',v.says],['מה הוא רוצה',v.wants],['ממה הוא חושש או על מה הוא שומר',v.protects]].filter(x=>x[1]).map(x=>x.join(': ')).join('\n')||(v.name?'שם הקול: '+v.name:'')])});rows.push(['מי מוביל כרגע',map.lead],['מי מבקש יותר מקום',map.quiet],['הרצון שלי',map.wish],['המעצור והקונפליקט',map.brake] ,['הבחירה שלי אחרי ההקשבה',map.choice]);Object.values(map.dialogues).forEach(pair=>{const name=i=>'קול '+(i+1)+(map.voices[i]?.name?' · '+map.voices[i].name:'');rows.push([name(pair.first)+' אל '+name(pair.second),pair.a],[name(pair.second)+' אל '+name(pair.first),pair.b])});return [...rows,...(map.order?layoutExportRows(map):[])]}
 document.addEventListener('toggle',e=>{if(e.target.matches('details')&&e.target.open)requestAnimationFrame(()=>e.target.querySelectorAll('textarea').forEach(x=>{x.style.height='auto';x.style.height=Math.max(72,x.scrollHeight)+'px'}))},true);
