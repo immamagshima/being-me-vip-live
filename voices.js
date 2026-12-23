@@ -49,8 +49,10 @@ function spokenVoices(st,space){
 
 function voiceMap(st,space){
  const map=st.voiceMap||(st.voiceMap=blankVoiceMap());
- space.append(el('h3','הקולות שבתוכך'),el('p','נישאר ברגע אחד שהבאת. מה את שומעת בתוכך עכשיו? תני לקול הזה להישמע כאן, במילים שלך. אני אכתוב כמה מהמילים שאמרת, ונבדוק יחד אם הן מדויקות לך. אפשר לעצור, לשתוק או לתקן אותי.'));
- space.append(field('באיזה רגע נפגוש את הקולות?',map.scene,v=>map.scene=v));
+ space.append(el('h3','הקולות שבתוכך'),el('p','נמשיך עם הרגע שכבר סיפרת עליו. אילו קולות את שומעת בתוכך כשאת נזכרת בו? אפשר לומר אותם במילים שלך, לשתוק או לעצור.'));
+ const sceneNote=el('details',undefined,'voice-section');
+ sceneNote.append(el('summary','תזכורת לרגע שסיפרת עליו (לא חובה)'),el('p','אין צורך להביא רגע חדש או לכתוב שוב את כל הסיפור. אם יעזור לך לזכור על מה אנחנו מדברות, אפשר לכתוב כאן כמה מילים.'),field('כמה מילים על הרגע שכבר סיפרת עליו',map.scene,v=>map.scene=v));
+ space.append(sceneNote);
  const voices=el('details',undefined,'voice-section');voices.open=true;voices.append(el('summary','1 · מי מדברת בתוכי?'),el('p','את מדברת, אני מסמנת מילים מרכזיות מתוך מה שאמרת. לא צריך לתעד הכול. נוכל לתת לקולות שם, צבע ומקום, ואת יכולה גם להזיז ולבחור בעצמך.'));
  let refreshLayout=()=>{};
  const grid=el('div',undefined,'voice-grid');
